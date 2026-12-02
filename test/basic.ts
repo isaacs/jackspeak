@@ -585,3 +585,48 @@ t.test('description with fenced code blocks', t => {
   t.matchSnapshot({ usageFields, definitions, shorts, jackOptions })
   t.end()
 })
+
+// https://github.com/isaacs/jackspeak/issues/22
+t.test('leading heading appears after Usage, not before', t => {
+  const headingFirst = new Jack().heading('Test')
+  const headingFirstUsage = headingFirst.usage()
+  const headingFirstMd = headingFirst.usageMarkdown()
+  t.match(headingFirstUsage, /^Usage:/, 'usage() starts with Usage:')
+  t.notMatch(
+    headingFirstUsage,
+    /^Test/,
+    'heading is not before Usage in usage()',
+  )
+  t.match(
+    headingFirstUsage,
+    /Usage:[\s\S]*\nTest\n/,
+    'heading follows Usage block in usage()',
+  )
+  t.match(
+    headingFirstMd,
+    /^Usage:/,
+    'usageMarkdown() starts with Usage:',
+  )
+  t.notMatch(
+    headingFirstMd,
+    /^# Test/,
+    'heading is not before Usage in usageMarkdown()',
+  )
+  t.match(
+    headingFirstMd,
+    /Usage:[\s\S]*\n# Test\n/,
+    'heading follows Usage block in usageMarkdown()',
+  )
+
+  const optThenHeading = new Jack()
+    .opt({ foo: { description: 'bar' } })
+    .heading('Test')
+  const optThenHeadingUsage = optThenHeading.usage()
+  t.match(optThenHeadingUsage, /^Usage:/, 'still starts with Usage:')
+  t.match(
+    optThenHeadingUsage,
+    /--foo=<foo>[\s\S]*\nTest\n/,
+    'heading still follows options when defined after them',
+  )
+  t.end()
+})
