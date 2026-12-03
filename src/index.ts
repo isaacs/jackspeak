@@ -1077,14 +1077,10 @@ export class Jack<C extends ConfigSet = {}> {
     let headingLevel = 1
     //@ts-ignore
     const ui = cliui({ width })
-    const first = this.#fields[0]
-    let start = first?.type === 'heading' ? 1 : 0
-    if (first?.type === 'heading') {
-      ui.div({
-        padding: [0, 0, 0, 0],
-        text: normalize(first.text),
-      })
-    }
+    // Always print Usage first. Headings (including a leading one) are
+    // rendered afterward in definition order so they never appear above
+    // the usage summary.
+    let start = 0
     ui.div({ padding: [0, 0, 0, 0], text: 'Usage:' })
     if (this.#options.usage) {
       ui.div({
@@ -1177,11 +1173,10 @@ export class Jack<C extends ConfigSet = {}> {
     const out: string[] = []
 
     let headingLevel = 1
-    const first = this.#fields[0]
-    let start = first?.type === 'heading' ? 1 : 0
-    if (first?.type === 'heading') {
-      out.push(`# ${normalizeOneLine(first.text)}`)
-    }
+    // Always print Usage first. Headings (including a leading one) are
+    // rendered afterward in definition order so they never appear above
+    // the usage summary.
+    let start = 0
     out.push('Usage:')
     if (this.#options.usage) {
       out.push(normalizeMarkdown(this.#options.usage, true))
